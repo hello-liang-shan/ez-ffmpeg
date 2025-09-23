@@ -56,11 +56,16 @@ pub(crate) fn dec_init(
     scheduler_result: Arc<Mutex<Option<crate::error::Result<()>>>>,
 ) -> crate::error::Result<()> {
     let receiver = dec_stream.take_src();
-    
+
+    if receiver.is_none() {
+        debug!("Demuxer:{} stream:[{}] not be used. skip.", demux_idx, dec_stream.stream_index);
+        return Ok(());
+    }
+
     let codec_ptr = dec_stream.codec.as_ptr();
     if codec_ptr.is_null() {
-        error!("Decoder codec pointer is null for stream {}", dec_stream.stream_index);
-        return Err(OpenDecoder(OpenDecoderOperationError::ContextAllocationError(OpenDecoderError::OutOfMemory)));
+        debug!("Decoder codec pointer is null for stream {}. skip.", dec_stream.stream_index);
+        return Ok(());
     }
     
     let codec_name_ptr = unsafe { (*codec_ptr).name };
@@ -73,13 +78,6 @@ pub(crate) fn dec_init(
         std::str::from_utf8_unchecked(CStr::from_ptr(codec_name_ptr).to_bytes())
     };
 
-    if receiver.is_none() {
-        debug!(
-            "Demuxer:{demux_idx}:{decoder_name} stream:[{}] not be used. skip.",
-            dec_stream.stream_index
-        );
-        return Ok(());
-    }
     let receiver = receiver.unwrap();
 
     let dp = DecoderParameter::new(dec_stream);

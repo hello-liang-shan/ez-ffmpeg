@@ -21,7 +21,6 @@ repository = "https://github.com/YeautyYE/ez-ffmpeg"
 [dependencies]
 log = "0.4"
 thiserror = "1.0"
-ffmpeg-next = "7.1.0"
 ffmpeg-sys-next = "7.1.0"
 crossbeam = "0.8.4"
 crossbeam-channel = "0.5.13"
@@ -40,6 +39,11 @@ rml_rtmp = { version = "0.8", optional = true }
 slab = { version = "0.4", optional = true }
 dashmap = { version = "6", optional = true }
 byteorder = { version = "1.5", optional = true }
+
+[dependencies.ffmpeg-next]
+version = "7.1.0"
+git="https://github.com/hello-liang-shan/rust-ffmpeg.git"
+branch = "util-frame/video-to-frame"
 
 [target.'cfg(target_os = "macos")'.dependencies]
 objc = "0.2"
